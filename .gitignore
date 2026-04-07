@@ -1,0 +1,26 @@
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# AI Models (large files)
+models/
+*.pt
+
+# Data Files (large binaries)
+videos/
+
+# Logs
+logs.txt
+*.log
+
+# Environment files
+.env
+.venv/
+env/
+venv/
+
+# OS Specific
+.DS_Store
+Thumbs.db

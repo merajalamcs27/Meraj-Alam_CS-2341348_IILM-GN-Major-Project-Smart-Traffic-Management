@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart City Traffic Management Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="background-glow"></div>
+
+    <nav>
+        <div class="logo">SMART TRAFFIC CONTROL</div>
+        <div class="status-badge" id="system-status">● SYSTEM ACTIVE</div>
+    </nav>
+
+    <main>
+        <!-- LEFT SIDE: STATS & DATA -->
+        <section class="stats-column">
+            <div class="card" style="margin-bottom: 2rem;">
+                <h2>LIVE TRAFFIC ANALYTICS</h2>
+                <div class="stat-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="count-cars">0</div>
+                        <div class="stat-label">VEHICLES DETECTED</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="congestion-level">LOW</div>
+                        <div class="stat-label">CONGESTION LEVEL</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="green-timer">0s</div>
+                        <div class="stat-label">REMAINING GREEN TIME</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="avg-speed">42</div>
+                        <div class="stat-label">AVG SPEED (KM/H)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>AI LOGS & ALERTS</h2>
+                <div id="logs" style="font-size: 0.9rem; color: var(--text-secondary); line-height: 2;">
+                    [23:55:01] System initialized...<br>
+                    [23:55:05] YOLOv8 Model Loaded Successfully.<br>
+                    [23:55:10] Waiting for video input...<br>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT SIDE: SIGNAL STATUS -->
+        <section class="signal-column">
+            <div class="card">
+                <h2>SIGNAL STATUS</h2>
+                <div class="signal-container">
+                    <div class="signal-light light-red" id="light-red"></div>
+                    <div class="signal-light light-yellow" id="light-yellow"></div>
+                    <div class="signal-light light-green active" id="light-green"></div>
+                </div>
+                <button class="emergency-btn" onclick="triggerEmergency()">🚨 EMERGENCY OVERRIDE</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
