@@ -42,8 +42,8 @@ pip install -r requirements.txt
 ```
 
 ### 4. Prepare Media & Models
-- Ensure the `models/` directory has `yolov8n.pt`.
-- Place your test traffic videos in the `videos/` folder.
+- **Models**: The script will automatically download `yolov8n.pt` on its first run if it's missing.
+- **Videos**: Due to file size limits, the `videos/` folder is ignored by Git. You must manually place your `traffic.mp4` file in the `videos/` directory.
 
 ## 🚦 How to Run
 
