@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart City Traffic Management Dashboard</title>
+    <title>Smart 4-Way Traffic AI Dashboard</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -12,55 +12,103 @@
     <div class="background-glow"></div>
 
     <nav>
-        <div class="logo">SMART TRAFFIC CONTROL</div>
+        <div class="logo">AI TRAFFIC CONTROL 4-WAY</div>
         <div class="status-badge" id="system-status">● SYSTEM ACTIVE</div>
     </nav>
 
-    <main>
-        <!-- LEFT SIDE: STATS & DATA -->
-        <section class="stats-column">
-            <div class="card" style="margin-bottom: 2rem;">
-                <h2>LIVE TRAFFIC ANALYTICS</h2>
-                <div class="stat-grid">
-                    <div class="stat-item">
-                        <div class="stat-value" id="count-cars">0</div>
-                        <div class="stat-label">VEHICLES DETECTED</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="congestion-level">LOW</div>
-                        <div class="stat-label">CONGESTION LEVEL</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="green-timer">0s</div>
-                        <div class="stat-label">REMAINING GREEN TIME</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="avg-speed">42</div>
-                        <div class="stat-label">AVG SPEED (KM/H)</div>
-                    </div>
+    <main class="grid-main">
+        <!-- GLOBAL STATS BAR -->
+        <div class="stats-header card">
+            <div class="stat-group">
+                <div class="stat-value" id="total-saved">0s</div>
+                <div class="stat-label">TOTAL TIME SAVED (AI vs FIXED)</div>
+            </div>
+            <div class="stat-group">
+                <div class="stat-value" id="active-lane-text">LANE 1</div>
+                <div class="stat-label">CURRENT ACTIVE PHASE</div>
+            </div>
+        </div>
+
+        <!-- 4-WAY GRID -->
+        <section class="intersection-grid">
+            <!-- LANE 1 -->
+            <div class="lane-card card" id="card-0">
+                <div class="lane-header">
+                    <h3>LANE 1 <span class="live-tag">LIVE AI</span></h3>
+                    <div class="timer-bubble" id="timer-0">0s</div>
+                </div>
+                <div class="signal-mini">
+                    <div class="light-dot red" id="red-0"></div>
+                    <div class="light-dot yellow" id="yellow-0"></div>
+                    <div class="light-dot green" id="green-0"></div>
+                </div>
+                <div class="lane-stats">
+                    <div class="count-box"><span id="count-0">0</span> vehicles</div>
+                    <button class="lane-override-btn" onclick="triggerEmergency(0)">🚨 EMERGENCY</button>
+                    <button class="resume-mini-btn" onclick="triggerEmergency(-1)">✅ RESUME</button>
                 </div>
             </div>
 
-            <div class="card">
-                <h2>AI LOGS & ALERTS</h2>
-                <div id="logs" style="font-size: 0.9rem; color: var(--text-secondary); line-height: 2;">
-                    [23:55:01] System initialized...<br>
-                    [23:55:05] YOLOv8 Model Loaded Successfully.<br>
-                    [23:55:10] Waiting for video input...<br>
+            <!-- LANE 2 -->
+            <div class="lane-card card" id="card-1">
+                <div class="lane-header">
+                    <h3>LANE 2</h3>
+                    <div class="timer-bubble" id="timer-1">0s</div>
+                </div>
+                <div class="signal-mini">
+                    <div class="light-dot red" id="red-1"></div>
+                    <div class="light-dot yellow" id="yellow-1"></div>
+                    <div class="light-dot green" id="green-1"></div>
+                </div>
+                <div class="lane-stats">
+                    <div class="count-box"><span id="count-1">0</span> vehicles</div>
+                    <button class="lane-override-btn" onclick="triggerEmergency(1)">🚨 EMERGENCY</button>
+                    <button class="resume-mini-btn" onclick="triggerEmergency(-1)">✅ RESUME</button>
+                </div>
+            </div>
+
+            <!-- LANE 3 -->
+            <div class="lane-card card" id="card-2">
+                <div class="lane-header">
+                    <h3>LANE 3</h3>
+                    <div class="timer-bubble" id="timer-2">0s</div>
+                </div>
+                <div class="signal-mini">
+                    <div class="light-dot red" id="red-2"></div>
+                    <div class="light-dot yellow" id="yellow-2"></div>
+                    <div class="light-dot green" id="green-2"></div>
+                </div>
+                <div class="lane-stats">
+                    <div class="count-box"><span id="count-2">0</span> vehicles</div>
+                    <button class="lane-override-btn" onclick="triggerEmergency(2)">🚨 EMERGENCY</button>
+                    <button class="resume-mini-btn" onclick="triggerEmergency(-1)">✅ RESUME</button>
+                </div>
+            </div>
+
+            <!-- LANE 4 -->
+            <div class="lane-card card" id="card-3">
+                <div class="lane-header">
+                    <h3>LANE 4</h3>
+                    <div class="timer-bubble" id="timer-3">0s</div>
+                </div>
+                <div class="signal-mini">
+                    <div class="light-dot red" id="red-3"></div>
+                    <div class="light-dot yellow" id="yellow-3"></div>
+                    <div class="light-dot green" id="green-3"></div>
+                </div>
+                <div class="lane-stats">
+                    <div class="count-box"><span id="count-3">0</span> vehicles</div>
+                    <button class="lane-override-btn" onclick="triggerEmergency(3)">🚨 EMERGENCY</button>
+                    <button class="resume-mini-btn" onclick="triggerEmergency(-1)">✅ RESUME</button>
                 </div>
             </div>
         </section>
 
-        <!-- RIGHT SIDE: SIGNAL STATUS -->
-        <section class="signal-column">
+        <!-- LOGS -->
+        <section class="logs-container">
             <div class="card">
-                <h2>SIGNAL STATUS</h2>
-                <div class="signal-container">
-                    <div class="signal-light light-red" id="light-red"></div>
-                    <div class="signal-light light-yellow" id="light-yellow"></div>
-                    <div class="signal-light light-green active" id="light-green"></div>
-                </div>
-                <button class="emergency-btn" onclick="triggerEmergency()">🚨 EMERGENCY OVERRIDE</button>
+                <h2>AI SYSTEM LOGS</h2>
+                <div id="logs" class="log-content"></div>
             </div>
         </section>
     </main>

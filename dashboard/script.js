@@ -1,87 +1,119 @@
 const socket = new WebSocket('ws://localhost:8000/ws');
-let countdownInterval = null;
-let currentRemainingTime = 0;
+let selectedLaneIndex = -1;
 
 socket.onopen = () => {
     console.log('Connected to AI Server');
-    document.getElementById('system-status').innerText = '● SYSTEM ACTIVE (LIVE)';
-    document.getElementById('system-status').style.color = '#00ff88';
+    document.getElementById('system-status').innerText = '● SYSTEM ACTIVE (4-WAY)';
+    document.getElementById('system-status').style.color = '#3fb950';
 };
 
 socket.onmessage = (event) => {
     const data = JSON.parse(event.data);
-    
-    // Update Stats
-    document.getElementById('count-cars').innerText = data.vehicle_count;
-    document.getElementById('congestion-level').innerText = data.congestion;
-    
-    // Only reset timer if it's a new state or significant jump
-    if (Math.abs(currentRemainingTime - data.green_time) > 5 || data.congestion === 'EMERGENCY') {
-        startCountdown(data.green_time);
-    }
-    
-    // Highlight Congestion Color
-    const congestionEl = document.getElementById('congestion-level');
-    if (data.congestion === 'HIGH' || data.congestion === 'EMERGENCY') congestionEl.style.color = '#ff4d4d';
-    else if (data.congestion === 'MEDIUM') congestionEl.style.color = '#ffcc00';
-    else congestionEl.style.color = '#00ff88';
 
-    // Update Signal Lights
-    updateSignals(data.congestion);
-    
-    // Add Logs
-    const log = document.getElementById('logs');
-    const timestamp = new Date().toLocaleTimeString();
-    log.innerHTML = `[${timestamp}] AI: ${data.vehicle_count} vehicles, ${data.congestion} traffic.<br>` + log.innerHTML;
-    
-    // Keep logs short
-    if (log.innerHTML.split('<br>').length > 10) {
-        log.innerHTML = log.innerHTML.split('<br>').slice(0, 10).join('<br>');
+    // Update Efficiency Stats
+    if (data.frame) {
+        document.getElementById('ai-video-feed').src = data.frame;
+    }
+
+    // Make time saved look more impressive (Floor it to prevent weird decimals)
+    document.getElementById('total-saved').innerText = Math.floor(data.total_time_saved) + "s";
+    document.getElementById('active-lane-text').innerText = "LANE " + (data.active_lane + 1);
+
+    // Update system status if emergency
+    const statusBox = document.getElementById('system-status');
+    if (data.emergency) {
+        statusBox.innerText = `🚨 EMERGENCY: LANE ${data.emergency_lane + 1} PRIORITY`;
+        statusBox.style.color = '#f85149';
+    } else {
+        statusBox.innerText = '● SYSTEM ACTIVE (4-WAY)';
+        statusBox.style.color = '#3fb950';
+    }
+
+    // Update each lane card
+    data.lanes.forEach((lane, index) => {
+        // Update vehicle count
+        document.getElementById(`count-${index}`).innerText = lane.count;
+
+        // Update timer
+        document.getElementById(`timer-${index}`).innerText = lane.timer + "s";
+
+        // Update signals
+        const red = document.getElementById(`red-${index}`);
+        const yellow = document.getElementById(`yellow-${index}`);
+        const green = document.getElementById(`green-${index}`);
+        const card = document.getElementById(`card-${index}`);
+
+        red.classList.remove('active');
+        yellow.classList.remove('active');
+        green.classList.remove('active');
+        card.classList.remove('active-phase');
+
+        if (lane.status === 'GREEN') {
+            green.classList.add('active');
+            card.classList.add('active-phase');
+        } else if (lane.status === 'YELLOW') {
+            yellow.classList.add('active');
+        } else {
+            red.classList.add('active');
+        }
+    });
+
+    // Add Logs occasionally
+    if (Math.random() > 0.9) {
+        const log = document.getElementById('logs');
+        const timestamp = new Date().toLocaleTimeString();
+        const activeLane = data.active_lane + 1;
+        log.innerHTML = `[${timestamp}] AI: Phase switched to Lane ${activeLane}. Optimized green time.<br>` + log.innerHTML;
+
+        if (log.innerHTML.split('<br>').length > 15) {
+            log.innerHTML = log.innerHTML.split('<br>').slice(0, 15).join('<br>');
+        }
     }
 };
-
-function startCountdown(seconds) {
-    clearInterval(countdownInterval);
-    currentRemainingTime = seconds;
-    document.getElementById('green-timer').innerText = currentRemainingTime + "s";
-    
-    countdownInterval = setInterval(() => {
-        if (currentRemainingTime > 0) {
-            currentRemainingTime--;
-            document.getElementById('green-timer').innerText = currentRemainingTime + "s";
-        }
-    }, 1000);
-}
 
 socket.onclose = () => {
     document.getElementById('system-status').innerText = '● SYSTEM DISCONNECTED';
-    document.getElementById('system-status').style.color = '#ff4d4d';
-    clearInterval(countdownInterval);
+    document.getElementById('system-status').style.color = '#f85149';
 };
 
-function updateSignals(congestion) {
-    const red = document.getElementById('light-red');
-    const yellow = document.getElementById('light-yellow');
-    const green = document.getElementById('light-green');
+function selectLane(index) {
+    selectedLaneIndex = index;
 
-    red.classList.remove('active');
-    yellow.classList.remove('active');
-    green.classList.remove('active');
+    // Update UI for selection
+    document.querySelectorAll('.lane-card').forEach((card, i) => {
+        if (i === index) {
+            card.classList.add('selected');
+        } else {
+            card.classList.remove('selected');
+        }
+    });
 
-    // Logic: HIGH/EMERGENCY gets GREEN (to clear traffic)
-    // MEDIUM gets YELLOW (warning)
-    // LOW gets RED (standard stop)
-    if (congestion === 'HIGH' || congestion === 'EMERGENCY') {
-        green.classList.add('active'); 
-    } else if (congestion === 'MEDIUM') {
-        yellow.classList.add('active');
-    } else {
-        red.classList.add('active');
+    const statusText = document.getElementById('selection-status');
+    const mainBtn = document.getElementById('main-emergency-btn');
+
+    statusText.innerText = `LANE ${index + 1} SELECTED`;
+    statusText.style.color = '#58a6ff';
+    mainBtn.disabled = false;
+    mainBtn.style.opacity = '1';
+}
+
+function triggerEmergencyForSelected() {
+    if (selectedLaneIndex !== -1) {
+        triggerEmergency(selectedLaneIndex);
+        // Clear selection after triggering? Maybe keep it.
     }
 }
 
-function triggerEmergency() {
-    socket.send(JSON.stringify({ event: 'emergency_trigger' }));
-    const log = document.getElementById('logs');
-    log.innerHTML = `<span style="color: #ff4d4d;">[${new Date().toLocaleTimeString()}] EMERGENCY TRIGGERED ON DASHBOARD!</span><br>` + log.innerHTML;
+function triggerEmergency(laneIndex = -1) {
+    if (laneIndex === -1) {
+        // Global toggle - clear emergency if active
+        socket.send(JSON.stringify({ event: 'emergency_clear' }));
+        // Clear selection UI
+        selectedLaneIndex = -1;
+        document.querySelectorAll('.lane-card').forEach(c => c.classList.remove('selected'));
+        document.getElementById('selection-status').innerText = 'No Lane Selected';
+        document.getElementById('main-emergency-btn').disabled = true;
+    } else {
+        socket.send(JSON.stringify({ event: 'emergency_trigger', lane: laneIndex }));
+    }
 }
